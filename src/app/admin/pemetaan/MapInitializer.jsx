@@ -1,0 +1,1 @@
+import { useEffect } from 'react'; import { useMap } from 'react-leaflet'; export default function MapInitializer({ mapRef, onReady }) { const map = useMap(); useEffect(() => { mapRef.current = map; try { map.setMinZoom(6); } catch {} if (onReady) onReady(); }, [map]); return null; }

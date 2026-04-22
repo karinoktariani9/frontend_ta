@@ -1,0 +1,377 @@
+"use client";
+import { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import DashboardLayout from "@/app/(dashboard)/components/DashboardLayout";
+import {
+  Home, FileText, UserRound, KeyRound, LogOut, ArrowLeft, Bell,
+  CheckCircle, AlertTriangle, Info, Trash2, Clock,
+} from "lucide-react";
+import api from "@/lib/axios";
+
+export default function NotificationsPage() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState({});
+
+  const navItems = useMemo(() => ([
+    { label: "Dashboard", icon: Home, href: "/dashboard" },
+    { label: "Potensi Konflik", icon: FileText, href: "/potensi-konflik" },
+    { label: "Akun", icon: UserRound, href: "/akun" },
+    { label: "Ganti Password", icon: KeyRound, href: "/ganti-password" },
+    { label: "Keluar", icon: LogOut, href: "/logout-admin" },
+  ]), []);
+
+  useEffect(() => {
+    api.get("/api/auth/me", { validateStatus: () => true }).then((res) => {
+      if (res.status === 200) setUser(res.data?.data || null);
+    });
+  }, []);
+
+  const fetchNotifications = async () => {
+    try {
+      setError("");
+      const resp = await api.get("/api/notifications", { validateStatus: () => true });
+      if (resp.status >= 200 && resp.status < 300) {
+        setNotifications(Array.isArray(resp.data?.data) ? resp.data.data : []);
+      } else {
+        setError(resp.data?.message || "Gagal memuat notifikasi");
+      }
+    } catch (e) {
+      setError(e.message || "Terjadi kesalahan");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+    // Poll setiap 5 detik
+    const interval = setInterval(() => {
+      fetchNotifications();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleMarkAsRead = async (notifId) => {
+    try {
+      await api.patch(`/api/notifications/${notifId}/read`, {}, { validateStatus: () => true });
+      await fetchNotifications();
+    } catch (e) {
+      console.error("Error marking as read:", e);
+    }
+  };
+
+  const handleDelete = async (notifId) => {
+    if (!window.confirm("Hapus notifikasi ini?")) return;
+    setDeleting(prev => ({ ...prev, [notifId]: true }));
+    try {
+      await api.delete(`/api/notifications/${notifId}`, { validateStatus: () => true });
+      await fetchNotifications();
+    } catch (e) {
+      console.error("Error deleting:", e);
+    } finally {
+      setDeleting(prev => ({ ...prev, [notifId]: false }));
+    }
+  };
+
+  const getIcon = (tipe) => {
+    switch (tipe?.toLowerCase()) {
+      case "approval":
+        return <CheckCircle size={20} color="#1e40af" />;
+      case "validasi":
+        return <Info size={20} color="#059669" />;
+      case "instruksi":
+        return <AlertTriangle size={20} color="#ea580c" />;
+      default:
+        return <Bell size={20} color="#6b7280" />;
+    }
+  };
+
+  const getTypeBadgeClass = (tipe) => {
+    switch (tipe?.toLowerCase()) {
+      case "approval":
+        return "bg-blue-100 text-blue-800";
+      case "validasi":
+        return "bg-green-100 text-green-800";
+      case "instruksi":
+        return "bg-orange-100 text-orange-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const formatTime = (tanggal) => {
+    if (!tanggal) return "-";
+    const now = new Date();
+    const notifTime = new Date(tanggal);
+    const diffMs = now - notifTime;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Baru saja";
+    if (diffMins < 60) return `${diffMins} menit yang lalu`;
+    if (diffHours < 24) return `${diffHours} jam yang lalu`;
+    if (diffDays < 7) return `${diffDays} hari yang lalu`;
+    return notifTime.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  return (
+    <DashboardLayout
+      logoSrc="/logo-sumbar.png"
+      logoAlt="Logo Sumatera Barat"
+      organization="Badan Kesbangpol"
+      subOrganization="Provinsi Sumatera Barat"
+      navItems={navItems}
+      userName={user?.nama || user?.name || "Pengguna"}
+      userRegion={user?.kabupaten?.nama_kabkota || user?.nama_kabkota || ""}
+      headerTitle="Notifikasi"
+    >
+      <style jsx global>{`
+        .notif-container { max-width: 700px; margin: 0 auto; }
+        .notif-card {
+          background: #fff;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          padding: 16px;
+          margin-bottom: 12px;
+          display: flex;
+          gap: 12px;
+          cursor: pointer;
+          transition: all 150ms;
+        }
+        .notif-card:hover {
+          box-shadow: 0 4px 12px rgba(15,23,42,0.1);
+          border-color: #233897;
+        }
+        .notif-card.unread {
+          background: #eef2ff;
+          border-color: #c7d2fe;
+        }
+        .notif-icon {
+          flex: 0 0 48px;
+          height: 48px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #f3f4f6;
+        }
+        .notif-content { flex: 1; }
+        .notif-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 4px;
+        }
+        .notif-title {
+          font-size: 13px;
+          font-weight: 700;
+          color: #111827;
+        }
+        .notif-badge {
+          display: inline-block;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-size: 10px;
+          font-weight: 600;
+          text-transform: capitalize;
+        }
+        .notif-message {
+          font-size: 13px;
+          color: #374151;
+          line-height: 1.5;
+          margin-bottom: 6px;
+        }
+        .notif-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .notif-time {
+          font-size: 11px;
+          color: #9ca3af;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .notif-actions {
+          display: flex;
+          gap: 6px;
+        }
+        .notif-btn {
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 4px 8px;
+          border-radius: 6px;
+          font-size: 11px;
+          font-weight: 600;
+          color: #6b7280;
+          transition: all 150ms;
+        }
+        .notif-btn:hover {
+          background: #f3f4f6;
+          color: #374151;
+        }
+        .notif-btn-delete:hover {
+          background: #fee2e2;
+          color: #b91c1c;
+        }
+        .empty-state {
+          text-align: center;
+          padding: 40px 20px;
+        }
+        .empty-icon {
+          font-size: 48px;
+          margin-bottom: 12px;
+        }
+        .empty-text {
+          font-size: 14px;
+          color: #6b7280;
+        }
+        @media (max-width: 640px) {
+          .notif-container { padding: 0 12px; }
+          .notif-card { flex-direction: column; }
+          .notif-icon { flex: 0 0 40px; height: 40px; }
+        }
+      `}</style>
+
+      <div className="notif-container" style={{ paddingTop: 20 }}>
+        {/* Header dengan back button */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+          <button
+            type="button"
+            style={{
+              background: "#fff",
+              border: "1.5px solid #e5e7eb",
+              borderRadius: 9,
+              padding: "8px 12px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#374151",
+              transition: "all 150ms",
+            }}
+            onClick={() => router.back()}
+            onMouseEnter={(e) => {
+              e.target.style.borderColor = "#233897";
+              e.target.style.color = "#233897";
+              e.target.style.background = "#eef2ff";
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.borderColor = "#e5e7eb";
+              e.target.style.color = "#374151";
+              e.target.style.background = "#fff";
+            }}
+          >
+            <ArrowLeft size={14} /> Kembali
+          </button>
+          <h1 style={{ fontSize: 18, fontWeight: 700, color: "#111827", margin: 0 }}>
+            Notifikasi
+          </h1>
+        </div>
+
+        {/* Loading state */}
+        {isLoading && (
+          <div style={{ textAlign: "center", padding: "40px 20px" }}>
+            <div
+              className="spinner-border"
+              style={{ width: 32, height: 32, color: "#233897" }}
+            />
+            <div style={{ marginTop: 12, fontSize: 13, color: "#6b7280" }}>
+              Memuat notifikasi...
+            </div>
+          </div>
+        )}
+
+        {/* Error state */}
+        {error && !isLoading && (
+          <div
+            style={{
+              background: "#fee2e2",
+              border: "1px solid #fca5a5",
+              borderRadius: 12,
+              padding: 16,
+              fontSize: 13,
+              color: "#b91c1c",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!isLoading && !error && notifications.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-icon">🔔</div>
+            <div className="empty-text">Belum ada notifikasi</div>
+          </div>
+        )}
+
+        {/* Notification list */}
+        {!isLoading && !error && notifications.length > 0 && (
+          <div>
+            {notifications.map((notif) => (
+              <div
+                key={notif.notif_id}
+                className={`notif-card ${!notif.is_read ? "unread" : ""}`}
+                onClick={() => {
+                  if (notif.link_target) router.push(notif.link_target);
+                }}
+              >
+                <div className="notif-icon">{getIcon(notif.tipe)}</div>
+                <div className="notif-content">
+                  <div className="notif-header">
+                    <span className="notif-title">{notif.judul || "Notifikasi"}</span>
+                    <span className={`notif-badge ${getTypeBadgeClass(notif.tipe)}`}>
+                      {notif.tipe || "info"}
+                    </span>
+                  </div>
+                  <div className="notif-message">{notif.pesan}</div>
+                  <div className="notif-footer">
+                    <div className="notif-time">
+                      <Clock size={12} />
+                      {formatTime(notif.created_at)}
+                    </div>
+                    <div className="notif-actions">
+                      {!notif.is_read && (
+                        <button
+                          className="notif-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMarkAsRead(notif.notif_id);
+                          }}
+                        >
+                          Tandai Baca
+                        </button>
+                      )}
+                      <button
+                        className="notif-btn notif-btn-delete"
+                        disabled={deleting[notif.notif_id]}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(notif.notif_id);
+                        }}
+                      >
+                        <Trash2 size={12} style={{ marginRight: 4, display: "inline" }} />
+                        {deleting[notif.notif_id] ? "Menghapus..." : "Hapus"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}

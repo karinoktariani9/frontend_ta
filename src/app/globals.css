@@ -1,0 +1,426 @@
+﻿html, body { background: #f0f2f7 !important; margin: 0; padding: 0; }
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Kompatibilitas CSS dasar */
+html {
+  /* Chrome/Edge/Firefox/Safari modern */
+  text-size-adjust: 100%;
+  /* WebKit lama */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Preferensi seleksi teks dan kualitas cetak */
+*, *::before, *::after {
+  /* Prefix didahulukan sebelum properti standar */
+  -webkit-user-select: auto;
+  -ms-user-select: auto;
+  user-select: auto;
+
+  /* Hindari deprecation color-adjust: gunakan print-color-adjust */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Utility sederhana untuk sentuhan desain yang tidak kaku */
+.card {
+  border-radius: var(--radius);
+}
+
+.btn {
+  border-radius: calc(var(--radius) - 4px);
+}
+
+/* Kesbangpol-only scale normalization: prevent hidden zoom/scale differences */
+.kesbangpol-layout-root {
+  transform: none !important;
+  zoom: 1 !important;
+  font-size: 16px; /* match FKDM baseline */
+  line-height: 1.5;
+}
+
+html.kesbangpol-role,
+body.kesbangpol-role {
+  transform: none !important;
+  zoom: 1 !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+}
+
+.rounded-soft {
+  border-radius: var(--radius);
+}
+
+/* Force black text for values in detail report to match PK styling */
+.value,
+.value *,
+.value pre {
+  color: #111827 !important; /* same as text-dark */
+}
+
+/* ==========================================
+   Utilitas kompatibilitas dengan vendor prefix
+   Pakai class di komponen agar bebas dari warning Issues
+   ========================================== */
+
+/* Backdrop blur */
+.backdrop-blur-8 {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.backdrop-blur-4 {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* Mask image (contoh: gradient top-to-bottom) */
+.mask-gradient-tb {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0));
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0));
+}
+
+/* Background clip text */
+.bg-clip-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Appearance none (untuk input/select custom) */
+.appearance-none {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* User select helpers */
+.user-select-none {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.user-select-text {
+  -webkit-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+/* Focus ring helper (gunakan class di elemen interaktif untuk aksesibilitas) */
+.focus-ring:focus-visible {
+  outline: 2px solid #233897;
+  outline-offset: 2px;
+}
+
+/* Hilangkan tap highlight di mobile webkit */
+.no-tap-highlight {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Preferensi reduce motion untuk mengurangi animasi */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Utilitas kontras teks dan latar */
+.text-contrast-dark { color: #111111; }
+.bg-contrast-light { background-color: #ffffff; }
+
+/* ==========================================
+   Unified Table Design
+   Applies to all Bootstrap .table used in app
+   ========================================== */
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table thead th {
+  background-color: #233897;
+  color: #ffffff;
+  font-weight: 600;
+  vertical-align: middle;
+  border-bottom: none;
+}
+.table thead tr th:first-child {
+  border-top-left-radius: 8px;
+}
+.table thead tr th:last-child {
+  border-top-right-radius: 8px;
+}
+.table tbody tr {
+  transition: background-color .15s ease;
+}
+.table tbody tr:hover {
+  background-color: #f8fafc;
+}
+.table td, .table th {
+  padding: 12px 14px;
+}
+.table .badge {
+  font-weight: 600;
+}
+
+/* Zebra striping optional (enable if needed) */
+.table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-accent-bg: rgba(35,56,151,0.03);
+}
+
+/* Tighten placeholder height in skeleton rows */
+.table .placeholder { border-radius: 6px; }
+
+/* ==========================================
+   Print Styles for Formal Report Output
+   ========================================== */
+@media print {
+  html, body { background: #ffffff !important; color: #000000 !important; }
+  /* Page sizing margins approximate A4 with comfortable margins */
+  @page { size: A4 portrait; margin: 20mm 15mm; }
+  @page { margin-top: 0; margin-bottom: 0; }
+
+  /* Hide interactive-only UI */
+  a[href]:after { content: "" !important; }
+  .btn, .badge, .alert, .pagination, .form-control, .form-select, .no-print { display: none !important; }
+  nav, header:not(.print-doc__kop), footer, aside, .navbar, .sidebar, .breadcrumb { display: none !important; }
+
+  /* Containers flatten and remove shadows/borders for clean print */
+  .shadow, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+  .border, .border-bottom, .border-top, .border-start, .border-end { border-color: #222 !important; }
+
+  /* Typography suitable for reports */
+  h1, h2, h3, h4 { color: #000 !important; font-weight: 700 !important; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 16pt; }
+  h3 { font-size: 13pt; }
+  p, li, td, th { font-size: 11pt; line-height: 1.4; color: #000 !important; }
+
+  /* Tables: boxed, readable borders */
+  .table { border-collapse: collapse !important; width: 100% !important; }
+  .table thead th { background: #e5e7eb !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .table th, .table td { border: 1px solid #444 !important; padding: 6pt 8pt !important; }
+  .table thead tr th:first-child, .table thead tr th:last-child { border-radius: 0 !important; }
+
+  /* Avoid page breaks inside important blocks */
+  /* Keep only small container blocks together; do NOT block tables from paginating */
+  .card, .border { break-inside: avoid; page-break-inside: avoid; }
+}
+
+.print-doc {
+  max-width: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000;
+}
+
+.print-doc__kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.print-doc__kop-right {
+  flex: 1;
+}
+
+.print-doc__logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.print-doc__org {
+  font-weight: 700;
+  font-size: 13pt;
+}
+
+.print-doc__org-sub {
+  font-size: 12pt;
+}
+
+.print-doc__addr {
+  font-size: 10.5pt;
+  color: #222;
+}
+
+.print-doc__sep {
+  border: 0;
+  border-top: 1px solid #333;
+  margin: 8pt 0 10pt;
+}
+
+.print-doc__title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 15pt;
+  margin: 8pt 0 2pt;
+  text-transform: uppercase;
+}
+
+.print-doc__subtitle {
+  text-align: center;
+  font-size: 10.5pt;
+  color: #333;
+  margin-bottom: 8pt;
+}
+
+.print-doc__meta {
+  font-size: 9.5pt;
+  color: #333;
+  text-align: right;
+}
+
+.print-doc__section {
+  margin-top: 12pt;
+}
+
+.print-doc__section-title {
+  font-weight: 700;
+  font-size: 12.5pt;
+  margin: 6pt 0;
+}
+
+.print-doc__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.print-doc__table th,
+.print-doc__table td {
+  border: 1px solid #333;
+  padding: 4pt 6pt;
+  vertical-align: top;
+  font-size: 10pt;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.print-doc__th {
+  text-align: left;
+  font-weight: 700;
+}
+
+.print-doc__pre {
+  white-space: pre-wrap;
+  margin: 0;
+  font-family: inherit;
+}
+
+.print-doc__list {
+  margin: 0;
+  padding-left: 16pt;
+}
+
+.print-doc__footer {
+  margin-top: 18pt;
+  display: flex;
+  justify-content: space-between;
+  gap: 24pt;
+}
+
+.print-doc__ttd-col {
+  width: 48%;
+  font-size: 12pt;
+}
+
+.print-doc__ttd-space {
+  height: 72pt;
+}
+
+.print-doc__note {
+  font-size: 9.5pt;
+  color: #333;
+  margin-top: 10pt;
+}
+
+@media print {
+  /* Allow tables to paginate naturally and repeat headers */
+  .print-doc__table { page-break-inside: auto; break-inside: auto; }
+  .print-doc__table thead { display: table-header-group; }
+  .print-doc__table tfoot { display: table-footer-group; }
+  .print-doc__table tr { page-break-inside: avoid; break-inside: avoid; }
+
+  /* Allow sections (like Section B with long table) to split across pages naturally */
+  /* We rely on thead repeating for context on subsequent pages */
+
+  /* Do not force cells to avoid page breaks globally to permit long tables to flow */
+  tr, td, th { page-break-inside: auto; break-inside: auto; }
+}
+
+/* ==========================================
+   Mobile Responsiveness Utilities
+   ========================================== */
+/* Media scale nicely within containers */
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Avoid unintended horizontal scroll on small devices */
+body {
+  overflow-x: hidden;
+}
+
+/* Make table content wrap to avoid overflow on narrow screens */
+.table th,
+.table td {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* Optional: slightly adjust typography on very small screens */
+@media (max-width: 576px) {
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.35rem; }
+  h3 { font-size: 1.2rem; }
+}
+
+/* Pastikan kontrol Leaflet tidak overlap notifikasi */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 400 !important;
+}
+
+.leaflet-control {
+  z-index: 400 !important;
+}
+
+.leaflet-top { z-index: 400 !important; }
+.leaflet-bottom { z-index: 400 !important; }
+.leaflet-control-container { z-index: 400 !important; }
+.leaflet-pane { z-index: 200 !important; }
+.leaflet-overlay-pane { z-index: 201 !important; }
+.leaflet-marker-pane { z-index: 202 !important; }
+.leaflet-popup-pane { z-index: 203 !important; }
+
+.leaflet-top { z-index: 400 !important; } .leaflet-bottom { z-index: 400 !important; } .leaflet-control-container { z-index: 400 !important; }
+body.notif-open .leaflet-control-container { z-index: 1 !important; } body.notif-open .leaflet-top, body.notif-open .leaflet-bottom { z-index: 1 !important; } body.notif-open .leaflet-pane { z-index: 1 !important; }
+body.notif-open .pm-badge-overlay, body.notif-open .pm-legend, body.notif-open .pm-map-btn { z-index: 1 !important; }
+
+nextjs-portal, [data-nextjs-dev-overlay], nextjs-portal * { display: none !important; position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+nextjs-portal { --nextjs-dev-tools-scale: 0 !important; border: none !important; outline: none !important; box-shadow: none !important; }
+next-route-announcer { display: none !important; }
+@keyframes onAutoFillStart { from {} to {} }
+@keyframes onAutoFillCancel { from {} to {} }
+input:-webkit-autofill { animation-name: onAutoFillStart; }
+input:not(:-webkit-autofill) { animation-name: onAutoFillCancel; }
